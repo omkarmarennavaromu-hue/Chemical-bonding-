@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chemical Bonding Simulator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Trebuchet MS', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #eef2f7 100%);
+            color: #3d4a5c;
+            min-height: 100vh;
+            padding: 16px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2em;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #7f8fa3;
+            margin-bottom: 24px;
+            font-size: 0.95em;
+        }
+
+        .controls-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(45, 62, 80, 0.08);
+        }
+
+        .control-group {
+            margin-bottom: 16px;
+        }
+
+        .control-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #3d4a5c;
+            font-size: 0.95em;
+        }
+
+        .element-selectors {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .selector-box {
+            display: flex;
+            flex-direction: column;
+        }
+
+        select {
+            padding: 10px 12px;
+            border: 2px solid #d0dce6;
+            border-radius: 8px;
+            background-color: #f8fafc;
+            color: #3d4a5c;
+            font-size: 0.95em;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        select:hover {
+            border-color: #a8b8d0;
+            background-color: white;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+
+        .canvas-container {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(45, 62, 80, 0.08);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        canvas {
+            border-radius: 8px;
+            display: block;
+            max-width: 100%;
+            height: auto;
+        }
+
+        .prediction-section {
+            background: #f0f6ff;
+            border-left: 4px solid #4a90e2;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .prediction-section.active {
+            display: block;
+        }
+
+        .prediction-label {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #2c3e50;
+            font-size: 0.95em;
+        }
+
+        .prediction-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .prediction-btn {
+            padding: 10px;
+            border: 2px solid #d0dce6;
+            background: white;
+            border-radius: 6px;
+            color: #3d4a5c;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.85em;
+        }
+
+        .prediction-btn:hover {
+            border-color: #4a90e2;
+            background: #f0f6ff;
+        }
+
+        .prediction-btn.selected {
+            background: #4a90e2;
+            color: white;
+            border-color: #4a90e2;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: #4a90e2;
+            color: white;
+            padding: 14px 24px;
+            font-size: 1em;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #357abd;
+            box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary:disabled {
+            background: #b0c4e3;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #e0e8f0;
+            color: #3d4a5c;
+        }
+
+        .btn-secondary:hover {
+            background: #d0dce6;
+            box-shadow: 0 2px 8px rgba(45, 62, 80, 0.1);
+        }
+
+        .results-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(45, 62, 80, 0.08);
+            display: none;
+        }
+
+        .results-panel.active {
+            display: block;
+        }
+
+        .results-title {
+            font-size: 1.1em;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: #2c3e50;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 600px) {
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .result-item {
+            background: #f8fafc;
+            border: 1px solid #d0dce6;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .result-label {
+            font-size: 0.85em;
+            color: #7f8fa3;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .result-value {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .bond-type {
+            color: #4a90e2;
+        }
+
+        .ionic {
+            color: #e74c3c;
+        }
+
+        .covalent {
+            color: #27ae60;
+        }
+
+        .explanation {
+            background: #f0f6ff;
+            border-left: 4px solid #4a90e2;
+            padding: 16px;
+            border-radius: 6px;
+            margin-top: 16px;
+            font-size: 0.95em;
+            color: #3d4a5c;
+            line-height: 1.7;
+        }
+
+        .info-box {
+            background: #fff8f0;
+            border-left: 4px solid #f39c12;
+            padding: 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+            color: #5d4037;
+        }
+
+        .octet-indicator {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            background: #27ae60;
+            border-radius: 50%;
+            margin-left: 8px;
+            vertical-align: middle;
+            font-weight: bold;
+            color: white;
+            text-align: center;
+            line-height: 20px;
+            font-size: 12px;
+        }
+
+        .octet-indicator.incomplete {
+            background: #f39c12;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .element-selectors {
+                grid-template-columns: 1fr;
+            }
+
+            .prediction-buttons {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚛️ Chemical Bonding Simulator</h1>
+        <p class="subtitle">Explore how atoms bond through electron transfer and sharing</p>
+
+        <div class="controls-panel">
+            <div class="info-box">
+                <strong>How it works:</strong> Select two elements, predict the bond type, then watch the atoms interact. The simulator shows why bonds form using the octet rule.
+            </div>
+
+            <div class="element-selectors">
+                <div class="selector-box">
+                    <label for="atom-a">Atom A</label>
+                    <select id="atom-a">
+                        <option value="H">Hydrogen (H) - 1 valence e⁻</option>
+                        <option value="He">Helium (He) - 2 valence e⁻</option>
+                        <option value="Li">Lithium (Li) - 1 valence e⁻</option>
+                        <option value="Be">Beryllium (Be) - 2 valence e⁻</option>
+                        <option value="B">Boron (B) - 3 valence e⁻</option>
+                        <option value="C">Carbon (C) - 4 valence e⁻</option>
+                        <option value="N">Nitrogen (N) - 5 valence e⁻</option>
+                        <option value="O" selected>Oxygen (O) - 6 valence e⁻</option>
+                        <option value="F">Fluorine (F) - 7 valence e⁻</option>
+                        <option value="Na">Sodium (Na) - 1 valence e⁻</option>
+                        <option value="Mg">Magnesium (Mg) - 2 valence e⁻</option>
+                        <option value="Cl">Chlorine (Cl) - 7 valence e⁻</option>
+                    </select>
+                </div>
+                <div class="selector-box">
+                    <label for="atom-b">Atom B</label>
+                    <select id="atom-b">
+                        <option value="H">Hydrogen (H) - 1 valence e⁻</option>
+                        <option value="He">Helium (He) - 2 valence e⁻</option>
+                        <option value="Li">Lithium (Li) - 1 valence e⁻</option>
+                        <option value="Be">Beryllium (Be) - 2 valence e⁻</option>
+                        <option value="B">Boron (B) - 3 valence e⁻</option>
+                        <option value="C">Carbon (C) - 4 valence e⁻</option>
+                        <option value="N">Nitrogen (N) - 5 valence e⁻</option>
+                        <option value="O">Oxygen (O) - 6 valence e⁻</option>
+                        <option value="F">Fluorine (F) - 7 valence e⁻</option>
+                        <option value="Na">Sodium (Na) - 1 valence e⁻</option>
+                        <option value="Mg">Magnesium (Mg) - 2 valence e⁻</option>
+                        <option value="Cl" selected>Chlorine (Cl) - 7 valence e⁻</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="prediction-section" id="prediction-section">
+                <div class="prediction-label">Before we simulate, predict: What type of bond will form?</div>
+                <div class="prediction-buttons">
+                    <button class="prediction-btn" data-prediction="ionic">Ionic Bond</button>
+                    <button class="prediction-btn" data-prediction="covalent">Covalent Bond</button>
+                    <button class="prediction-btn" data-prediction="none">No Bond</button>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-primary" id="start-btn">Analyze Atoms</button>
+                <button class="btn-secondary" id="reset-btn">Reset</button>
+            </div>
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="simulator-canvas"></canvas>
+        </div>
+
+        <div class="results-panel" id="results-panel">
+            <div class="results-title">Bond Formation Results</div>
+            <div class="result-grid">
+                <div class="result-item">
+                    <div class="result-label">Bond Type</div>
+                    <div class="result-value bond-type" id="bond-type">—</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Atom A Charge</div>
+                    <div class="result-value" id="charge-a">—</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Atom B Charge</div>
+                    <div class="result-value" id="charge-b">—</div>
+                </div>
+            </div>
+            <div class="result-grid">
+                <div class="result-item">
+                    <div class="result-label">Atom A Valence e⁻</div>
+                    <div class="result-value" id="valence-a">—</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Atom B Valence e⁻</div>
+                    <div class="result-value" id="valence-b">—</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Your Prediction</div>
+                    <div class="result-value" id="prediction-result">—</div>
+                </div>
+            </div>
+            <div class="explanation" id="explanation"></div>
+        </div>
+    </div>
+
+    <script>
+        // Element data
+        const elementData = {
+            H: { protons: 1, valence: 1, radius: 25, color: '#d4a574' },
+            He: { protons: 2, valence: 2, radius: 28, color: '#d4a574' },
+            Li: { protons: 3, valence: 1, radius: 32, color: '#d4a574' },
+            Be: { protons: 4, valence: 2, radius: 32, color: '#d4a574' },
+            B: { protons: 5, valence: 3, radius: 32, color: '#d4a574' },
+            C: { protons: 6, valence: 4, radius: 32, color: '#d4a574' },
+            N: { protons: 7, valence: 5, radius: 32, color: '#d4a574' },
+            O: { protons: 8, valence: 6, radius: 32, color: '#d4a574' },
+            F: { protons: 9, valence: 7, radius: 32, color: '#d4a574' },
+            Na: { protons: 11, valence: 1, radius: 40, color: '#d4a574' },
+            Mg: { protons: 12, valence: 2, radius: 40, color: '#d4a574' },
+            Cl: { protons: 17, valence: 7, radius: 40, color: '#d4a574' }
+        };
+
+        let simulator = {
+            atomA: 'O',
+            atomB: 'Cl',
+            prediction: null,
+            animationState: 'idle',
+            time: 0,
+            atomAElectrons: [],
+            atomBElectrons: [],
+            sharedElectrons: [],
+            bondType: null,
+            chargeA: 0,
+            chargeB: 0
+        };
+
+        const canvas = document.getElementById('simulator-canvas');
+        const ctx = canvas.getContext('2d');
+        let animationId = null;
+
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            canvas.width = Math.min(container.clientWidth - 40, 600);
+            canvas.height = 400;
+        }
+
+        function initializeAtomElectrons(symbol, x, y) {
+            const data = elementData[symbol];
+            const valence = data.valence;
+            const electrons = [];
+            
+            for (let i = 0; i < valence; i++) {
+                const angle = (i / valence) * Math.PI * 2;
+                const orbitRadius = 60;
+                electrons.push({
+                    x: x + Math.cos(angle) * orbitRadius,
+                    y: y + Math.sin(angle) * orbitRadius,
+                    angle: angle,
+                    orbitRadius: orbitRadius,
+                    originalOrbitRadius: orbitRadius,
+                    vx: 0,
+                    vy: 0,
+                    transferring: false,
+                    shared: false,
+                    targetAtom: null
+                });
+            }
+            return electrons;
+        }
+
+        function drawAtom(x, y, symbol, electrons, charge) {
+            const data = elementData[symbol];
+            
+            // Electron shell (valence shell)
+            ctx.strokeStyle = '#c5d3e0';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(x, y, 65, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Nucleus
+            ctx.fillStyle = data.color;
+            ctx.beginPath();
+            ctx.arc(x, y, 12, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Nucleus text
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(data.protons + '+', x, y);
+
+            // Draw electrons
+            ctx.fillStyle = '#4a90e2';
+            electrons.forEach(e => {
+                ctx.beginPath();
+                ctx.arc(e.x, e.y, 4, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Atom label
+            ctx.fillStyle = '#3d4a5c';
+            ctx.font = 'bold 16px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillText(symbol, x, y - 85);
+
+            // Charge display
+            if (charge !== 0) {
+                ctx.fillStyle = charge > 0 ? '#e74c3c' : '#27ae60';
+                ctx.font = 'bold 14px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText(charge > 0 ? `${charge}+` : `${Math.abs(charge)}−`, x, y + 85);
+            }
+
+            // Valence electron count
+            ctx.fillStyle = '#7f8fa3';
+            ctx.font = '12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillText(`${electrons.length} e⁻`, x, y + 80);
+        }
+
+        function drawBond(x1, y1, x2, y2, type) {
+            if (type === 'ionic') {
+                // Ionic: glowing line with arrow
+                ctx.strokeStyle = 'rgba(231, 76, 60, 0.6)';
+                ctx.lineWidth = 4;
+                ctx.setLineDash([]);
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+
+                // Glow effect
+                ctx.shadowColor = 'rgba(231, 76, 60, 0.4)';
+                ctx.shadowBlur = 15;
+                ctx.strokeStyle = 'rgba(231, 76, 60, 0.3)';
+                ctx.lineWidth = 8;
+                ctx.stroke();
+                ctx.shadowColor = 'transparent';
+                ctx.shadowBlur = 0;
+            } else if (type === 'covalent') {
+                // Covalent: double line
+                ctx.strokeStyle = '#27ae60';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([]);
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+
+                // Second line
+                ctx.strokeStyle = 'rgba(39, 174, 96, 0.6)';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+        }
+
+        function calculateBond(symbol1, symbol2) {
+            const data1 = elementData[symbol1];
+            const data2 = elementData[symbol2];
+            const val1 = data1.valence;
+            const val2 = data2.valence;
+
+            // Ionic bond: large difference in electronegativity
+            const ionicPairs = [
+                ['Na', 'Cl'], ['Na', 'F'], ['Na', 'O'],
+                ['Li', 'Cl'], ['Li', 'F'], ['Li', 'O'],
+                ['Mg', 'Cl'], ['Mg', 'F'], ['Mg', 'O'],
+                ['Be', 'Cl'], ['Be', 'F'], ['Be', 'O']
+            ];
+
+            const isIonic = ionicPairs.some(pair => 
+                (pair[0] === symbol1 && pair[1] === symbol2) ||
+                (pair[0] === symbol2 && pair[1] === symbol1)
+            );
+
+            if (isIonic) {
+                // Determine electron transfer
+                const metalIndex = (['Na', 'Li', 'Mg', 'Be'].includes(symbol1)) ? 0 : 1;
+                const metal = metalIndex === 0 ? symbol1 : symbol2;
+                const nonmetal = metalIndex === 0 ? symbol2 : symbol1;
+                
+                const metalVal = elementData[metal].valence;
+                const nonmetalVal = elementData[nonmetal].valence;
+                const neededByNonmetal = 8 - nonmetalVal;
+                const availableFromMetal = metalVal;
+
+                if (neededByNonmetal <= availableFromMetal) {
+                    return {
+                        type: 'ionic',
+                        transferCount: neededByNonmetal,
+                        donor: metal,
+                        acceptor: nonmetal,
+                        chargeA: metal === symbol1 ? neededByNonmetal : -(8 - elementData[symbol1].valence),
+                        chargeB: nonmetal === symbol2 ? -(neededByNonmetal) : (8 - elementData[symbol2].valence)
+                    };
+                }
+            }
+
+            // Covalent bond: similar electronegativity, especially H
+            const covalentPairs = [
+                ['H', 'H'], ['H', 'C'], ['H', 'N'], ['H', 'O'], ['H', 'F'],
+                ['C', 'C'], ['C', 'N'], ['C', 'O'],
+                ['N', 'N'], ['N', 'O'],
+                ['O', 'O'], ['O', 'F'],
+                ['C', 'Cl'], ['H', 'Cl'], ['Cl', 'Cl']
+            ];
+
+            const isCovalent = covalentPairs.some(pair =>
+                (pair[0] === symbol1 && pair[1] === symbol2) ||
+                (pair[0] === symbol2 && pair[1] === symbol1)
+            );
+
+            if (isCovalent) {
+                const needed1 = 8 - val1;
+                const needed2 = 8 - val2;
+                const totalNeeded = needed1 + needed2;
+                const sharedPairs = Math.min(totalNeeded, val1 + val2) / 2;
+
+                if (sharedPairs > 0) {
+                    return {
+                        type: 'covalent',
+                        sharedPairs: Math.ceil(sharedPairs),
+                        chargeA: 0,
+                        chargeB: 0
+                    };
+                }
+            }
+
+            return { type: 'none', chargeA: 0, chargeB: 0 };
+        }
+
+        function animateIonicBond(transferCount, donorSymbol, acceptorSymbol) {
+            const donor = donorSymbol === simulator.atomA ? simulator.atomAElectrons : simulator.atomBElectrons;
+            const acceptor = donorSymbol === simulator.atomA ? simulator.atomBElectrons : simulator.atomAElectrons;
+
+            for (let i = 0; i < Math.min(transferCount, donor.length); i++) {
+                donor[i].transferring = true;
+                donor[i].targetAtom = acceptor;
+            }
+        }
+
+        function animateCovalentBond(sharedPairs) {
+            for (let i = 0; i < Math.min(sharedPairs, simulator.atomAElectrons.length); i++) {
+                simulator.atomAElectrons[i].shared = true;
+            }
+            for (let i = 0; i < Math.min(sharedPairs, simulator.atomBElectrons.length); i++) {
+                simulator.atomBElectrons[i].shared = true;
+            }
+        }
+
+        function updateElectrons(electrons, atomX, atomY, isTransferring, targetX = null, targetY = null) {
+            electrons.forEach(e => {
+                const angularVelocity = 0.05;
+                e.angle += angularVelocity;
+
+                if (e.transferring && targetX !== null && targetY !== null) {
+                    const tx = targetX + Math.cos(e.angle) * 50;
+                    const ty = targetY + Math.sin(e.angle) * 50;
+                    
+                    e.x += (tx - e.x) * 0.1;
+                    e.y += (ty - e.y) * 0.1;
+                } else if (e.shared) {
+                    // Shared electrons oscillate between atoms
+                    const midX = (atomX + targetX) / 2;
+                    const midY = (atomY + targetY) / 2;
+                    const oscillation = Math.sin(simulator.time * 0.08) * 15;
+                    
+                    e.x = midX + oscillation;
+                    e.y = midY + Math.sin(simulator.time * 0.08) * 10;
+                } else {
+                    // Normal orbit
+                    e.x = atomX + Math.cos(e.angle) * e.orbitRadius;
+                    e.y = atomY + Math.sin(e.angle) * e.orbitRadius;
+                }
+            });
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const xA = canvas.width * 0.25;
+            const yA = canvas.height / 2;
+            const xB = canvas.width * 0.75;
+            const yB = canvas.height / 2;
+
+            simulator.time++;
+
+            if (simulator.animationState === 'bonding') {
+                // Update electrons
+                updateElectrons(
+                    simulator.atomAElectrons,
+                    xA,
+                    yA,
+                    false,
+                    simulator.bondType === 'covalent' ? xB : null,
+                    simulator.bondType === 'covalent' ? yB : null
+                );
+
+                updateElectrons(
+                    simulator.atomBElectrons,
+                    xB,
+                    yB,
+                    false,
+                    simulator.bondType === 'covalent' ? xA : null,
+                    simulator.bondType === 'covalent' ? yA : null
+                );
+
+                // Check if animation is complete
+                if (simulator.time > 150) {
+                    simulator.animationState = 'complete';
+                    showResults();
+                }
+            } else if (simulator.animationState === 'idle') {
+                // Just orbit
+                simulator.atomAElectrons.forEach(e => {
+                    e.angle += 0.05;
+                    e.x = xA + Math.cos(e.angle) * e.orbitRadius;
+                    e.y = yA + Math.sin(e.angle) * e.orbitRadius;
+                });
+
+                simulator.atomBElectrons.forEach(e => {
+                    e.angle += 0.05;
+                    e.x = xB + Math.cos(e.angle) * e.orbitRadius;
+                    e.y = yB + Math.sin(e.angle) * e.orbitRadius;
+                });
+            }
+
+            // Draw atoms
+            drawAtom(xA, yA, simulator.atomA, simulator.atomAElectrons, simulator.chargeA);
+            drawAtom(xB, yB, simulator.atomB, simulator.atomBElectrons, simulator.chargeB);
+
+            // Draw bond if formed
+            if (simulator.bondType && simulator.bondType !== 'none' && simulator.animationState !== 'idle') {
+                drawBond(xA + 15, yA, xB - 15, yB, simulator.bondType);
+            }
+
+            animationId = requestAnimationFrame(animate);
+        }
+
+        function startSimulation() {
+            if (!simulator.prediction) {
+                alert('Please make a prediction first!');
+                return;
+            }
+
+            // Reset animation
+            simulator.time = 0;
+            simulator.atomAElectrons = initializeAtomElectrons(simulator.atomA, canvas.width * 0.25, canvas.height / 2);
+            simulator.atomBElectrons = initializeAtomElectrons(simulator.atomB, canvas.width * 0.75, canvas.height / 2);
+
+            // Calculate bond
+            const bond = calculateBond(simulator.atomA, simulator.atomB);
+            simulator.bondType = bond.type;
+            simulator.chargeA = bond.chargeA;
+            simulator.chargeB = bond.chargeB;
+
+            if (bond.type === 'ionic') {
+                animateIonicBond(bond.transferCount, bond.donor, bond.acceptor);
+            } else if (bond.type === 'covalent') {
+                animateCovalentBond(bond.sharedPairs);
+            }
+
+            simulator.animationState = 'bonding';
+        }
+
+        function showResults() {
+            const data1 = elementData[simulator.atomA];
+            const data2 = elementData[simulator.atomB];
+            
+            let valenceA = data1.valence - Math.abs(simulator.chargeA);
+            let valenceB = data2.valence - Math.abs(simulator.chargeB);
+
+            if (simulator.bondType === 'covalent') {
+                valenceA = data1.valence + 1;
+                valenceB = data2.valence + 1;
+            }
+
+            const bondTypeEl = document.getElementById('bond-type');
+            if (simulator.bondType === 'ionic') {
+                bondTypeEl.textContent = 'Ionic';
+                bondTypeEl.className = 'ionic';
+            } else if (simulator.bondType === 'covalent') {
+                bondTypeEl.textContent = 'Covalent';
+                bondTypeEl.className = 'covalent';
+            } else {
+                bondTypeEl.textContent = 'No Bond';
+                bondTypeEl.className = 'bond-type';
+            }
+
+            document.getElementById('charge-a').textContent = simulator.chargeA === 0 ? '0' : 
+                (simulator.chargeA > 0 ? `${simulator.chargeA}+` : `${Math.abs(simulator.chargeA)}−`);
+            document.getElementById('charge-b').textContent = simulator.chargeB === 0 ? '0' :
+                (simulator.chargeB > 0 ? `${simulator.chargeB}+` : `${Math.abs(simulator.chargeB)}−`);
+            
+            document.getElementById('valence-a').textContent = valenceA;
+            document.getElementById('valence-b').textContent = valenceB;
+
+            const correct = (simulator.prediction === simulator.bondType || 
+                           (simulator.prediction === 'none' && simulator.bondType === 'none'));
+            document.getElementById('prediction-result').textContent = correct ? '✓ Correct!' : '✗ Try again';
+            document.getElementById('prediction-result').style.color = correct ? '#27ae60' : '#e74c3c';
+
+            // Explanation
+            let explanation = '';
+            if (simulator.bondType === 'ionic') {
+                explanation = `${simulator.atomA} transferred ${Math.abs(simulator.chargeA)} electron(s) to ${simulator.atomB}. The atoms now have opposite charges and attract strongly, forming an ionic bond. Both atoms achieve more stable electron configurations.`;
+            } else if (simulator.bondType === 'covalent') {
+                explanation = `${simulator.atomA} and ${simulator.atomB} share electrons equally or nearly equally. The shared electrons occupy the space between both atoms, holding them together. This covalent bond allows both atoms to achieve stable electron configurations.`;
+            } else {
+                explanation = `These atoms cannot form a stable bond. They are either too similar (would repel) or lack favorable conditions for electron transfer or sharing.`;
+            }
+            document.getElementById('explanation').textContent = explanation;
+
+            document.getElementById('results-panel').classList.add('active');
+        }
+
+        function reset() {
+            simulator.animationState = 'idle';
+            simulator.time = 0;
+            simulator.prediction = null;
+            simulator.bondType = null;
+            simulator.chargeA = 0;
+            simulator.chargeB = 0;
+            
+            simulator.atomAElectrons = initializeAtomElectrons(simulator.atomA, canvas.width * 0.25, canvas.height / 2);
+            simulator.atomBElectrons = initializeAtomElectrons(simulator.atomB, canvas.width * 0.75, canvas.height / 2);
+
+            document.getElementById('results-panel').classList.remove('active');
+            document.getElementById('prediction-section').classList.remove('active');
+            document.querySelectorAll('.prediction-btn').forEach(btn => btn.classList.remove('selected'));
+        }
+
+        // Event listeners
+        document.getElementById('atom-a').addEventListener('change', (e) => {
+            simulator.atomA = e.target.value;
+            reset();
+        });
+
+        document.getElementById('atom-b').addEventListener('change', (e) => {
+            simulator.atomB = e.target.value;
+            reset();
+        });
+
+        document.getElementById('start-btn').addEventListener('click', () => {
+            document.getElementById('prediction-section').classList.add('active');
+            if (simulator.animationState === 'idle') {
+                startSimulation();
+            }
+        });
+
+        document.getElementById('reset-btn').addEventListener('click', reset);
+
+        document.querySelectorAll('.prediction-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.prediction-btn').forEach(b => b.classList.remove('selected'));
+                e.target.classList.add('selected');
+                simulator.prediction = e.target.dataset.prediction;
+                startSimulation();
+            });
+        });
+
+        // Initialize
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        simulator.atomAElectrons = initializeAtomElectrons(simulator.atomA, canvas.width * 0.25, canvas.height / 2);
+        simulator.atomBElectrons = initializeAtomElectrons(simulator.atomB, canvas.width * 0.75, canvas.height / 2);
+        animate();
+    </script>
+</body>
+</html>
